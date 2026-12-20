@@ -23,7 +23,7 @@
     "postgres": "3.4.9"
   },
   "devDependencies": {
-    "@secmgr/config": "*",
+    "@secmgr/config": "workspace:*",
     "@types/node": "26.6.3",
     "better-auth": "1.7.6",
     "typescript": "6.0.3"

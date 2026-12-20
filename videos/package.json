@@ -1,0 +1,15 @@
+{
+  "name": "secmgr-videos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "music": "node launch/music.mjs",
+    "render": "node launch/render.mjs",
+    "mux": "node launch/render.mjs mux",
+    "build": "node launch/music.mjs && node launch/render.mjs"
+  },
+  "dependencies": {
+    "lucide-static": "^1.52.0",
+    "skia-canvas": "^3.0.8"
+  }
+}

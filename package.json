@@ -3,11 +3,7 @@
   "private": true,
   "description": "The open source secret manager for teams.",
   "license": "MIT",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "packageManager": "npm@11.17.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.18"
   },
@@ -18,10 +14,9 @@
     "test": "turbo run test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "db:migrate": "npm run migrate -w @secmgr/db",
-    "db:new": "npm run new -w @secmgr/db --",
-    "db:status": "npm run status -w @secmgr/db",
-    "cli": "npm run dev -w secmgr --silent --"
+    "db:migrate": "pnpm --filter @secmgr/db migrate",
+    "db:new": "pnpm --filter @secmgr/db new",
+    "db:status": "pnpm --filter @secmgr/db status"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

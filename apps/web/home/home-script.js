@@ -1,4 +1,5 @@
 import { iconMarkup } from "@secmgr/ui";
+import { mountHighlights } from "./highlights.js";
 
 let mounted = false;
 
@@ -1892,6 +1893,7 @@ export function mountHome() {
   const giant = createGiant();
   const cta = createCta();
   reveals();
+  mountHighlights({ reduce });
   director($("#import"), importDemo());
   director($("#compare"), compareDemo());
   director($("#cli"), cliDemo());

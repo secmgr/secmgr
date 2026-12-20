@@ -52,6 +52,6 @@ export function nextMigrationName(existing: Migration[], description: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-  if (!slug) throw new MigrationError("Describe the change, for example: npm run db:new create_projects");
+  if (!slug) throw new MigrationError("Describe the change, for example: pnpm db:new create_projects");
   return `${String(existing.length + 1).padStart(4, "0")}_${slug}.sql`;
 }

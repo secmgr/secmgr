@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { appUrl } from "@/lib/app-url";
 import { githubEnabled } from "@/lib/auth";
 import { emailInTerminal } from "@/lib/email";
 import { safeNext } from "@/lib/next-path";
@@ -15,11 +14,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   if (await getSession()) redirect(destination);
   return (
     <SignInForm
+      mode="sign-in"
       github={githubEnabled}
       emailInTerminal={emailInTerminal}
       error={typeof error === "string" ? error : null}
       next={destination}
-      host={appUrl()}
     />
   );
 }

@@ -1,4 +1,5 @@
 import "./home.css";
+import { Highlights } from "./Highlights.jsx";
 import { HomeScript } from "./HomeScript.jsx";
 
 const BOOT = [
@@ -96,7 +97,7 @@ export function Home() {
             <a className="pill pill--quiet nav__signin" href="/sign-in">
               Sign in
             </a>
-            <a className="pill pill--glow nav__cta" href="/sign-in">
+            <a className="pill pill--glow nav__cta" href="/sign-up">
               Get started
             </a>
             <button
@@ -146,7 +147,7 @@ export function Home() {
                 Projects, environments and every value in them. Encrypted, compared, and one command away.
               </p>
               <div className="hero__actions" data-intro="3">
-                <a className="pill pill--glow pill--lg" href="/sign-in">
+                <a className="pill pill--glow pill--lg" href="/sign-up">
                   Get started<span className="ic" data-icon="arrow-right"></span>
                 </a>
                 <div className="install">
@@ -176,12 +177,9 @@ export function Home() {
             </a>
           </section>
 
-          <section className="manifesto" id="manifesto" data-theme="light" data-flip aria-labelledby="manifesto-label">
+          <section className="manifesto" id="manifesto" data-theme="light" data-flip aria-label="Why secmgr">
             <div className="manifesto__sticky">
               <div className="manifesto__inner">
-                <p className="eyebrow" id="manifesto-label">
-                  <span className="eyebrow__dot"></span>Why secmgr
-                </p>
                 <p className="manifesto__text" id="manifesto-text">
                   Secrets do not belong in Slack threads, in a <code>.env</code> someone emailed in 2021, or in a doc
                   called <code>passwords-final</code>. They belong <em>somewhere quiet,</em> where every change has an
@@ -203,9 +201,6 @@ export function Home() {
           >
             <div className="chapter__grid">
               <div className="chapter__copy" data-reveal>
-                <p className="eyebrow">
-                  <span className="eyebrow__num">01</span>Import
-                </p>
                 <h2 className="chapter__title" id="ch-import-title">
                   Paste a .env.
                   <br />
@@ -272,9 +267,6 @@ export function Home() {
           >
             <div className="chapter__grid">
               <div className="chapter__copy" data-reveal>
-                <p className="eyebrow">
-                  <span className="eyebrow__num">02</span>Compare
-                </p>
                 <h2 className="chapter__title" id="ch-compare-title">
                   See drift before production does.
                 </h2>
@@ -333,9 +325,6 @@ export function Home() {
           >
             <div className="chapter__grid">
               <div className="chapter__copy" data-reveal>
-                <p className="eyebrow">
-                  <span className="eyebrow__num">03</span>CLI
-                </p>
                 <h2 className="chapter__title" id="ch-cli-title">
                   One command.
                   <br />
@@ -392,9 +381,6 @@ export function Home() {
           >
             <div className="chapter__grid">
               <div className="chapter__copy" data-reveal>
-                <p className="eyebrow">
-                  <span className="eyebrow__num">04</span>Activity
-                </p>
                 <h2 className="chapter__title" id="ch-activity-title">
                   Every change has an author.
                 </h2>
@@ -447,9 +433,6 @@ export function Home() {
         <section className="features" id="features" data-theme="light" data-flip aria-labelledby="features-title">
           <div className="wrap">
             <div className="features__head" data-reveal>
-              <p className="eyebrow">
-                <span className="eyebrow__dot"></span>Everything else
-              </p>
               <h2 className="section-title" id="features-title">
                 Everything a secret needs.
                 <br />
@@ -507,12 +490,11 @@ export function Home() {
           </div>
         </section>
 
+        <Highlights />
+
         <section className="oss" id="open-source" data-theme="light" data-flip aria-labelledby="oss-title">
           <div className="wrap oss__grid">
             <div className="oss__copy" data-reveal>
-              <p className="eyebrow">
-                <span className="eyebrow__dot"></span>Open source
-              </p>
               <h2 className="oss__title" id="oss-title">
                 Read every line.
                 <br />
@@ -588,7 +570,7 @@ export function Home() {
             <p className="cta__line" id="cta-title">
               The open source secret manager for teams.
             </p>
-            <a className="cta__pill" href="/sign-in">
+            <a className="cta__pill" href="/sign-up">
               Get started<span className="ic" data-icon="arrow-right"></span>
             </a>
             <p className="cta__sub">

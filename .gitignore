@@ -63,3 +63,5 @@ Desktop.ini
 prototype_ui/
 design/site/
 /brand
+.vercel
+.env*

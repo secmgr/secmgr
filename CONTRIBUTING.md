@@ -4,28 +4,28 @@ Thanks for helping. This guide gets you from a fresh clone to a running app.
 
 ## Requirements
 
-- Node 22.18 or newer, with the npm that ships with it
+- Node 22.18 or newer
+- pnpm 12 or newer
 - A PostgreSQL 16 or newer database. A free hosted one such as Neon works, or run one locally with `docker compose -f docker/compose.dev.yml up -d`
 
 ## Setup
 
 ```sh
-npm install
+pnpm install
 cp .env.example .env.local
-npm run db:migrate
-npm run dev
+pnpm db:migrate
+pnpm dev
 ```
 
 The app runs at `http://localhost:3000`. Put your database URL in `.env.local` first.
 
-To sign in locally, ask for an email link. Without `RESEND_API_KEY` the link is printed in the terminal running `npm run dev`. The GitHub button appears once `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set. Run the CLI from source with `npm run cli -- --help`.
+To sign in locally, ask for an email link. Without `RESEND_API_KEY` the link is printed in the terminal running `pnpm dev`. The GitHub button appears once `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set. The CLI lives in its own repository, [secmgr/cli](https://github.com/secmgr/cli).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `apps/web` | Next.js: homepage, dashboard and the `/api/v1` API |
-| `apps/cli` | The CLI, published to npm as `secmgr`. No runtime dependencies |
 | `packages/db` | Drizzle schema, SQL migrations and the migration runner |
 | `packages/crypto` | Envelope encryption |
 | `packages/api` | Request and response schemas shared by the API and its clients |
@@ -40,8 +40,8 @@ Migrations are plain SQL in `packages/db/migrations`, named with a 4 digit numbe
 0002_create_projects.sql
 ```
 
-- Create one with `npm run db:new describe_the_change`. It picks the next number.
-- See what has run with `npm run db:status`.
+- Create one with `pnpm db:new describe_the_change`. It picks the next number.
+- See what has run with `pnpm db:status`.
 - Each file runs in its own transaction, so leave out `begin` and `commit`. A file that fails leaves nothing behind.
 - Never edit a migration that has been merged. The runner stores a checksum of every applied file and stops if one changes. Write a new migration instead.
 - Update `packages/db/src/schema` in the same pull request so the Drizzle schema matches the SQL.
@@ -49,9 +49,9 @@ Migrations are plain SQL in `packages/db/migrations`, named with a 4 digit numbe
 ## Before you open a pull request
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
+pnpm lint
+pnpm typecheck
+pnpm test
 ```
 
 ## Commits

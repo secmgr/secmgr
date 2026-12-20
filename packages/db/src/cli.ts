@@ -56,7 +56,7 @@ const COMMANDS: Record<string, (args: string[]) => Promise<void> | void> = {
         console.info(`${s.name.padEnd(width)}  ${s.status}${when}`);
       }
       const pending = states.filter((s) => s.status === "pending").length;
-      console.info(pending ? `${n(pending, "migration")} pending. Run npm run db:migrate` : "Up to date.");
+      console.info(pending ? `${n(pending, "migration")} pending. Run pnpm db:migrate` : "Up to date.");
       if (states.some((s) => s.status === "changed")) process.exitCode = 1;
     });
   },

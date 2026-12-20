@@ -14,7 +14,7 @@
     "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\""
   },
   "devDependencies": {
-    "@secmgr/config": "*",
+    "@secmgr/config": "workspace:*",
     "@types/node": "26.6.3",
     "typescript": "6.0.3"
   }
