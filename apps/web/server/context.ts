@@ -142,6 +142,29 @@ export async function loadEnvironment(db: Database, actor: Actor, environmentId:
   return { ctx, project: row.project, environment: row.environment, access };
 }
 
+// Finds an environment by the names the CLI's .secmgr file holds. Anything the actor can't see is not found.
+export async function findEnvironment(
+  db: Database,
+  actor: Actor,
+  names: { workspace: string; project: string; environment: string },
+  request: RequestInfo = {},
+) {
+  const [row] = await db
+    .select({ id: environments.id })
+    .from(environments)
+    .innerJoin(projects, eq(projects.id, environments.projectId))
+    .innerJoin(organizations, eq(organizations.id, projects.organizationId))
+    .where(
+      and(
+        eq(organizations.slug, names.workspace),
+        eq(projects.name, names.project),
+        eq(environments.name, names.environment),
+      ),
+    );
+  if (!row) throw notFound("Environment");
+  return loadEnvironment(db, actor, row.id, request);
+}
+
 export async function environmentAccessMap(db: Database, ctx: Context) {
   const rows = await db
     .select({ id: environments.id, protected: environments.protected })

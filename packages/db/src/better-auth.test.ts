@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getAuthTables } from "better-auth/db";
+import { deviceAuthorization } from "better-auth/plugins/device-authorization";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { organization } from "better-auth/plugins/organization";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -9,7 +10,7 @@ import { PgTable } from "drizzle-orm/pg-core";
 import * as schema from "./schema/index.ts";
 
 const tables = getAuthTables({
-  plugins: [organization(), magicLink({ sendMagicLink() {} }), twoFactor()],
+  plugins: [organization(), magicLink({ sendMagicLink() {} }), twoFactor(), deviceAuthorization()],
   rateLimit: { storage: "database" },
 });
 

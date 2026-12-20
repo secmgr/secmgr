@@ -1,3 +1,4 @@
+import { TOKEN_PREFIX } from "@secmgr/crypto";
 import { appUrl } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -38,15 +39,21 @@ const members: MemberApi = {
 const router = buildRouter({ members, appUrl: appUrl() });
 
 async function resolveActor(req: Request) {
-  const header = req.headers.get("authorization");
-  if (header?.startsWith("Bearer ")) {
-    return { actor: await tokenActor(db, header.slice(7).trim()), viaCookie: false };
-  }
-  const session = await auth.api.getSession({ headers: req.headers });
-  if (!session) return { actor: null, viaCookie: true };
+  const bearer = req.headers
+    .get("authorization")
+    ?.match(/^Bearer\s+(.+)$/i)?.[1]
+    ?.trim();
+  if (bearer?.startsWith(TOKEN_PREFIX)) return { actor: await tokenActor(db, bearer), viaCookie: false };
+  // Any other Bearer value is a CLI session, which the bearer plugin resolves. Drop cookies so a bad
+  // Bearer value can't fall back to a browser session that skipped the same-origin check.
+  const headers = new Headers(req.headers);
+  if (bearer) headers.delete("cookie");
+  const session = await auth.api.getSession({ headers });
+  const viaCookie = !bearer;
+  if (!session) return { actor: null, viaCookie };
   return {
     actor: { kind: "user" as const, userId: session.user.id, name: session.user.name, email: session.user.email },
-    viaCookie: true,
+    viaCookie,
   };
 }
 

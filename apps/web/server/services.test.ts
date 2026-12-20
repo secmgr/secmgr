@@ -3,7 +3,7 @@ import { after, before, describe, test } from "node:test";
 import { openShare as openSealedShare } from "@secmgr/crypto";
 import { auditEvents, type Database, secretVersions } from "@secmgr/db";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { type Context, loadEnvironment, type UserActor } from "./context.ts";
+import { type Context, findEnvironment, loadEnvironment, type UserActor } from "./context.ts";
 import { ApiError } from "./errors.ts";
 import { listActivity } from "./services/activity.ts";
 import { createEnvironment, setEnvironmentAccess, updateEnvironment } from "./services/environments.ts";
@@ -318,5 +318,18 @@ describe("services against Postgres", {
       .orderBy(desc(auditEvents.createdAt))
       .limit(1);
     assert.equal(read?.ipAddress ?? "127.0.0.1", "127.0.0.1");
+  });
+
+  test("finds an environment by the names in a .secmgr file, with the same access rules", async () => {
+    const names = (environment: string) => ({ workspace: ws.slug, project: "lumen-api", environment });
+    const staging = await findEnvironment(db, owner, names("staging"));
+    assert.equal(staging.environment.id, envs.staging);
+    await rejectsWith(findEnvironment(db, owner, names("nope")), "not_found");
+    await rejectsWith(findEnvironment(db, owner, { ...names("staging"), workspace: "nope" }), "not_found");
+    const outsider = await createUser(db, "Sam Ortiz");
+    await rejectsWith(findEnvironment(db, outsider, names("staging")), "not_found");
+    const viewer = await createUser(db, "Lena Park");
+    await addMember(db, ws.id, viewer, "viewer");
+    await rejectsWith(readValues(db, await findEnvironment(db, viewer, names("production"))), "forbidden");
   });
 });

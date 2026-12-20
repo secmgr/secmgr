@@ -6,6 +6,7 @@ import {
   type Actor,
   canRead,
   environmentAccessMap,
+  findEnvironment,
   isRole,
   isUuid,
   loadEnvironment,
@@ -424,9 +425,7 @@ export function buildRouter({ members: memberApi, appUrl }: { members: MemberApi
   });
 
   router.get("/secrets", async (call) => {
-    if (call.actor.kind !== "token")
-      throw invalid("Use a service token for this endpoint, or /environments/:id/values from the dashboard");
-    const scope = await loadEnvironment(call.db, call.actor, call.actor.environmentId, call.request);
+    const scope = await secretsScope(call);
     const values = await readValues(call.db, scope);
     const format = call.query.get("format") ?? "json";
     if (format === "dotenv") {
@@ -441,12 +440,17 @@ export function buildRouter({ members: memberApi, appUrl }: { members: MemberApi
   });
 
   router.put("/secrets", async (call) => {
-    if (call.actor.kind !== "token") throw invalid("Use a service token for this endpoint");
-    const scope = await loadEnvironment(call.db, call.actor, call.actor.environmentId, call.request);
+    const scope = await secretsScope(call);
     const input = await call.body(
-      z.object({ changes: z.array(change).min(1).max(1000), message: z.string().max(500).optional() }),
+      z.object({
+        changes: z.array(change).min(1).max(1000),
+        message: z.string().max(500).optional(),
+        confirm: z.string().optional(),
+      }),
     );
-    const result = await applyChanges(call.db, scope, { ...input, confirm: scope.environment.name });
+    // A token is scoped to one environment on purpose, so it skips the protected-environment prompt. People don't.
+    const confirm = call.actor.kind === "token" ? scope.environment.name : input.confirm;
+    const result = await applyChanges(call.db, scope, { ...input, confirm });
     return { changeSetId: result.changeSetId, count: result.ops.length };
   });
 
@@ -460,6 +464,14 @@ export function buildRouter({ members: memberApi, appUrl }: { members: MemberApi
     if (!target) throw notFound("Member");
     return target;
   }
+}
+
+// Service tokens name their environment themselves; people pass the names from their .secmgr file.
+async function secretsScope(call: Call & { actor: Actor }) {
+  if (call.actor.kind === "token") return loadEnvironment(call.db, call.actor, call.actor.environmentId, call.request);
+  const [workspace, project, environment] = ["workspace", "project", "env"].map((name) => call.query.get(name));
+  if (!workspace || !project || !environment) throw invalid("Pass workspace, project and env, or use a service token");
+  return findEnvironment(call.db, call.actor, { workspace, project, environment }, call.request);
 }
 
 function requireUserActor(actor: Actor) {

@@ -5,6 +5,8 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { generateRandomString } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
+import { bearer } from "better-auth/plugins/bearer";
+import { deviceAuthorization } from "better-auth/plugins/device-authorization";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { organization } from "better-auth/plugins/organization";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -18,6 +20,9 @@ const githubId = process.env.GITHUB_CLIENT_ID;
 const githubSecret = process.env.GITHUB_CLIENT_SECRET;
 
 export const githubEnabled = Boolean(githubId && githubSecret);
+
+// The client_id the secmgr CLI sends when it starts a device login.
+export const CLI_CLIENT_ID = "secmgr-cli";
 
 const SECOND_STEP_PATHS = new Set(["/magic-link/verify", "/callback/:id"]);
 const SECOND_STEP_MAX_AGE = 600;
@@ -95,6 +100,8 @@ export const auth = betterAuth({
       },
     }),
     twoFactor({ issuer: "secmgr", allowPasswordless: true }),
+    bearer(),
+    deviceAuthorization({ verificationUri: "/device", validateClient: (clientId) => clientId === CLI_CLIENT_ID }),
     nextCookies(),
   ],
 });
